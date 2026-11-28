@@ -10,10 +10,11 @@ This is a hackathon demo (Dev3pack 2026). The swap is a mock pool, "BTC" is a te
 |---|---|
 | Programs, backend, frontend | Built and tested |
 | End-to-end payment on a **local validator** | Passed (register merchant, invoice for RM 20, buyer pays, invoice Paid, merchant received 7664 base units = the quoted minimum) |
-| **Devnet deployment** | **PENDING funding.** The deploy wallet `3qHy9YHtUShDK4oEL6WzfsnLcgVuQ7Vk18zaizZnx5Rv` has 0 devnet SOL. Nothing is deployed to devnet yet. |
+| **Devnet deployment** | Deployed. Both programs, test BTC mint, oracle and pool are live on devnet (addresses below). |
+| End-to-end payment on **devnet** | Passed (RM 20 invoice, buyer paid, invoice Paid, merchant received 7656 base units = the quoted minimum; [pay tx](https://explorer.solana.com/tx/477W6e4AQWnSK4FMqCGX2jAPAveMfs2p2gLgY9TMmZHkJMuPoxwx2ctKExbZcaVjh82msQ1zVdQT2CX8jkcyUb9H?cluster=devnet)) |
 | Hosted frontend (Vercel) and backend (Render) | Not deployed yet |
 
-The local end-to-end run signed transactions with keypair files through the same backend endpoints a wallet uses. No browser wallet was driven in that run.
+The end-to-end runs signed transactions with keypair files through the same backend endpoints a wallet uses. No browser wallet was driven in those runs.
 
 ## Architecture
 
@@ -63,18 +64,17 @@ sequenceDiagram
 
 Prices come from the **CoinGecko public API** (keyless). The backend, acting as the oracle authority, writes them into the mock-swap oracle account on an interval and on demand. If CoinGecko fails, the oracle keeps the **last good value**. When the setup script creates the oracle it also tries CoinGecko first; if that fails it writes **fixed demo prices** (SOL $150, BTC $90,000). `GET /prices` labels which of these is in use. USD/MYR is a fixed demo rate from env (`USD_MYR_RATE`, default 4.4). Pyth Hermes is still supported (`PRICE_SOURCE=pyth`), but it now requires an API key.
 
-## Addresses
+## Addresses (devnet)
 
 | Account | Address |
 |---|---|
-| payment_program | `EX2bc6YnPEFC17AScyxfWkZoHkNWr2rKCTiCN3o9dY3a` |
-| mock_swap | `5mmeGwSoSPbFJQ4Rx97mteuMskYoEzzXN4gYj3vp7F8H` |
-| Test BTC mint | filled in after devnet deploy |
-| Oracle / oracle authority | filled in after devnet deploy |
-| Pool / BTC vault | filled in after devnet deploy |
-| Explorer links | filled in after devnet deploy |
+| payment_program | [EX2bc6YnPEFC17AScyxfWkZoHkNWr2rKCTiCN3o9dY3a](https://explorer.solana.com/address/EX2bc6YnPEFC17AScyxfWkZoHkNWr2rKCTiCN3o9dY3a?cluster=devnet) |
+| mock_swap | [5mmeGwSoSPbFJQ4Rx97mteuMskYoEzzXN4gYj3vp7F8H](https://explorer.solana.com/address/5mmeGwSoSPbFJQ4Rx97mteuMskYoEzzXN4gYj3vp7F8H?cluster=devnet) |
+| Test BTC mint (8 decimals) | [8EdCeE88s9faLgNt3kykbotwn4TdeB2VXJNdoomFmJTT](https://explorer.solana.com/address/8EdCeE88s9faLgNt3kykbotwn4TdeB2VXJNdoomFmJTT?cluster=devnet) |
+| Oracle / oracle authority | [78tG88Hu7ZvL1BXMyFAp13mC4m7opBrNYWCFgd5iz8Qy](https://explorer.solana.com/address/78tG88Hu7ZvL1BXMyFAp13mC4m7opBrNYWCFgd5iz8Qy?cluster=devnet) / `ARYqfC8GrVfNCUFN8G4z7FeMwtv2CNBvBqtMVP1Ukva9` |
+| Pool / BTC vault | [2p33YAQwDxUX51HtXK8idigVZuEZpPi7H6Kj2KWrYp1a](https://explorer.solana.com/address/2p33YAQwDxUX51HtXK8idigVZuEZpPi7H6Kj2KWrYp1a?cluster=devnet) / [CB1dMRYz9xVHRDETXaXBpyTYAdeJk9JEufww1UPHmzqh](https://explorer.solana.com/address/CB1dMRYz9xVHRDETXaXBpyTYAdeJk9JEufww1UPHmzqh?cluster=devnet) |
 
-The program IDs are fixed by the keypairs in `target/deploy/` (gitignored, kept by the deployer). Someone else cloning the repo who wants their own deployment runs `anchor keys sync` and gets different IDs.
+The same addresses are in `deployments/devnet.json`. The program IDs are fixed by the keypairs in `target/deploy/` (gitignored, kept by the deployer). Someone else cloning the repo who wants their own deployment runs `anchor keys sync` and gets different IDs.
 
 ## API endpoints (backend)
 
@@ -154,9 +154,9 @@ To use a browser wallet locally, point it at the custom RPC `http://127.0.0.1:88
 
 `npm run setup:devnet` works for both clusters (`CLUSTER=localnet|devnet`); the name is historical. Every step is idempotent, so a re-run resumes without creating duplicates.
 
-## Deploy to devnet (pending funding)
+## Deploy to devnet
 
-Deploying both programs needs about 5 devnet SOL in the deploy wallet (`~/.config/solana/id.json`).
+This is already done for the addresses above; these steps reproduce it. Deploying both programs costs about 2.1 SOL of rent (about 4.4 SOL peak while the upload buffers exist), plus about 0.5 SOL for the oracle authority, so have about 5 devnet SOL in the deploy wallet (`~/.config/solana/id.json`).
 
 ```sh
 solana config set --url devnet
@@ -164,7 +164,9 @@ solana balance                               # need ~5 SOL
 solana airdrop 2                             # retry in small amounts, or use https://faucet.solana.com (Devnet)
 
 anchor build
-anchor deploy --provider.cluster devnet      # deploys both programs at the fixed IDs
+# one program at a time keeps the peak SOL need lower; --no-idl skips the on-chain IDL (the backend bundles it)
+anchor deploy --provider.cluster devnet -p mock_swap --no-idl
+anchor deploy --provider.cluster devnet -p payment_program --no-idl
 
 # Test BTC mint, oracle (authority key at ~/.config/solana/bantai/oracle-authority.json), pool, liquidity
 CLUSTER=devnet npm run setup:devnet          # writes deployments/devnet.json
