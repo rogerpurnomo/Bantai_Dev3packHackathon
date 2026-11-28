@@ -1,0 +1,657 @@
+{
+  "address": "EX2bc6YnPEFC17AScyxfWkZoHkNWr2rKCTiCN3o9dY3a",
+  "metadata": {
+    "name": "payment_program",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "Bantai payment program: merchants, MYR invoices and atomic SOL -> test-BTC payment"
+  },
+  "instructions": [
+    {
+      "name": "cancel_invoice",
+      "discriminator": [
+        88,
+        158,
+        54,
+        49,
+        53,
+        26,
+        92,
+        68
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "signer": true,
+          "relations": [
+            "merchant"
+          ]
+        },
+        {
+          "name": "merchant",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  101,
+                  114,
+                  99,
+                  104,
+                  97,
+                  110,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "merchant.owner",
+                "account": "Merchant"
+              }
+            ]
+          },
+          "relations": [
+            "invoice"
+          ]
+        },
+        {
+          "name": "invoice",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  105,
+                  110,
+                  118,
+                  111,
+                  105,
+                  99,
+                  101
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "invoice.merchant",
+                "account": "Invoice"
+              },
+              {
+                "kind": "account",
+                "path": "invoice.reference",
+                "account": "Invoice"
+              }
+            ]
+          }
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "create_invoice",
+      "discriminator": [
+        154,
+        170,
+        31,
+        135,
+        134,
+        100,
+        156,
+        146
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "merchant"
+          ]
+        },
+        {
+          "name": "merchant",
+          "docs": [
+            "Seeds come from `merchant.owner` so a non-owner signer gets `Unauthorized`",
+            "from `has_one`, not a generic seeds error."
+          ],
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  101,
+                  114,
+                  99,
+                  104,
+                  97,
+                  110,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "merchant.owner",
+                "account": "Merchant"
+              }
+            ]
+          }
+        },
+        {
+          "name": "reference"
+        },
+        {
+          "name": "invoice",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  105,
+                  110,
+                  118,
+                  111,
+                  105,
+                  99,
+                  101
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "merchant"
+              },
+              {
+                "kind": "account",
+                "path": "reference"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "myr_sen",
+          "type": "u64"
+        },
+        {
+          "name": "usd_cents",
+          "type": "u64"
+        },
+        {
+          "name": "btc_amount",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "pay_invoice",
+      "discriminator": [
+        104,
+        6,
+        62,
+        239,
+        197,
+        206,
+        208,
+        220
+      ],
+      "accounts": [
+        {
+          "name": "buyer",
+          "docs": [
+            "Fee payer and SOL source."
+          ],
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "invoice",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  105,
+                  110,
+                  118,
+                  111,
+                  105,
+                  99,
+                  101
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "invoice.merchant",
+                "account": "Invoice"
+              },
+              {
+                "kind": "account",
+                "path": "invoice.reference",
+                "account": "Invoice"
+              }
+            ]
+          }
+        },
+        {
+          "name": "merchant"
+        },
+        {
+          "name": "merchant_btc_ata",
+          "writable": true
+        },
+        {
+          "name": "btc_mint"
+        },
+        {
+          "name": "reference"
+        },
+        {
+          "name": "oracle"
+        },
+        {
+          "name": "pool",
+          "writable": true
+        },
+        {
+          "name": "btc_vault",
+          "writable": true
+        },
+        {
+          "name": "mock_swap_program",
+          "address": "5mmeGwSoSPbFJQ4Rx97mteuMskYoEzzXN4gYj3vp7F8H"
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "max_lamports_in",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "register_merchant",
+      "discriminator": [
+        238,
+        245,
+        77,
+        132,
+        161,
+        88,
+        216,
+        248
+      ],
+      "accounts": [
+        {
+          "name": "owner",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "merchant",
+          "docs": [
+            "`init` makes a second registration for the same owner fail (\"already in use\")."
+          ],
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  101,
+                  114,
+                  99,
+                  104,
+                  97,
+                  110,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "owner"
+              }
+            ]
+          }
+        },
+        {
+          "name": "payout_mint"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "default_slippage_bps",
+          "type": "u16"
+        }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "Invoice",
+      "discriminator": [
+        51,
+        194,
+        250,
+        114,
+        6,
+        104,
+        18,
+        164
+      ]
+    },
+    {
+      "name": "Merchant",
+      "discriminator": [
+        71,
+        235,
+        30,
+        40,
+        231,
+        21,
+        32,
+        64
+      ]
+    }
+  ],
+  "events": [
+    {
+      "name": "InvoiceCreated",
+      "discriminator": [
+        189,
+        114,
+        235,
+        219,
+        193,
+        125,
+        47,
+        54
+      ]
+    },
+    {
+      "name": "PaymentEvent",
+      "discriminator": [
+        132,
+        136,
+        157,
+        119,
+        91,
+        254,
+        225,
+        20
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "Unauthorized",
+      "msg": "Signer is not the merchant owner"
+    },
+    {
+      "code": 6001,
+      "name": "InvalidSlippage",
+      "msg": "Slippage must be at most 1000 bps"
+    },
+    {
+      "code": 6002,
+      "name": "InvalidAmount",
+      "msg": "Amount must be greater than zero"
+    },
+    {
+      "code": 6003,
+      "name": "InvalidMint",
+      "msg": "Mint must be the merchant's 8-decimal payout mint"
+    },
+    {
+      "code": 6004,
+      "name": "InvalidMerchant",
+      "msg": "Merchant account does not match the invoice"
+    },
+    {
+      "code": 6005,
+      "name": "InvalidMerchantAta",
+      "msg": "Destination is not the merchant's associated token account"
+    },
+    {
+      "code": 6006,
+      "name": "InvalidReference",
+      "msg": "Reference does not match the invoice"
+    },
+    {
+      "code": 6007,
+      "name": "InvoiceNotPending",
+      "msg": "Invoice is not pending"
+    },
+    {
+      "code": 6008,
+      "name": "InvoiceExpired",
+      "msg": "Invoice has expired"
+    },
+    {
+      "code": 6009,
+      "name": "InsufficientOutput",
+      "msg": "Merchant received less than the slippage floor"
+    },
+    {
+      "code": 6010,
+      "name": "MathOverflow",
+      "msg": "Arithmetic overflow"
+    }
+  ],
+  "types": [
+    {
+      "name": "Invoice",
+      "docs": [
+        "PDA `[b\"invoice\", merchant, reference]`."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "merchant",
+            "docs": [
+              "MUST stay the first field: the backend filters with memcmp at offset 8."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "reference",
+            "type": "pubkey"
+          },
+          {
+            "name": "myr_sen",
+            "docs": [
+              "MYR x 100."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "usd_cents",
+            "docs": [
+              "USD x 100."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "btc_amount",
+            "docs": [
+              "Test-BTC base units (8 decimals)."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "slippage_bps",
+            "type": "u16"
+          },
+          {
+            "name": "created_at",
+            "type": "i64"
+          },
+          {
+            "name": "expires_at",
+            "type": "i64"
+          },
+          {
+            "name": "status",
+            "type": {
+              "defined": {
+                "name": "InvoiceStatus"
+              }
+            }
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "InvoiceCreated",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "invoice",
+            "type": "pubkey"
+          },
+          {
+            "name": "merchant",
+            "type": "pubkey"
+          },
+          {
+            "name": "reference",
+            "type": "pubkey"
+          },
+          {
+            "name": "myr_sen",
+            "type": "u64"
+          },
+          {
+            "name": "btc_amount",
+            "type": "u64"
+          },
+          {
+            "name": "expires_at",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "InvoiceStatus",
+      "docs": [
+        "\"Expired\" is derived off-chain from `expires_at`."
+      ],
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Pending"
+          },
+          {
+            "name": "Paid"
+          },
+          {
+            "name": "Cancelled"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Merchant",
+      "docs": [
+        "PDA `[b\"merchant\", owner]`."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "payout_mint",
+            "docs": [
+              "Test BTC mint."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "default_slippage_bps",
+            "type": "u16"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "PaymentEvent",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "invoice",
+            "type": "pubkey"
+          },
+          {
+            "name": "merchant",
+            "type": "pubkey"
+          },
+          {
+            "name": "buyer",
+            "type": "pubkey"
+          },
+          {
+            "name": "reference",
+            "type": "pubkey"
+          },
+          {
+            "name": "myr_sen",
+            "type": "u64"
+          },
+          {
+            "name": "usd_cents",
+            "type": "u64"
+          },
+          {
+            "name": "btc_amount",
+            "type": "u64"
+          },
+          {
+            "name": "lamports_paid",
+            "type": "u64"
+          },
+          {
+            "name": "paid_at",
+            "type": "i64"
+          }
+        ]
+      }
+    }
+  ]
+}

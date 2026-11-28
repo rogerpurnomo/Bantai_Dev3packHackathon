@@ -1,0 +1,555 @@
+{
+  "address": "5mmeGwSoSPbFJQ4Rx97mteuMskYoEzzXN4gYj3vp7F8H",
+  "metadata": {
+    "name": "mock_swap",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "Bantai devnet mock swap: admin-synced SOL/BTC oracle and a test-BTC liquidity pool"
+  },
+  "instructions": [
+    {
+      "name": "initialize_oracle",
+      "discriminator": [
+        144,
+        223,
+        131,
+        120,
+        196,
+        253,
+        181,
+        99
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "oracle",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  111,
+                  114,
+                  97,
+                  99,
+                  108,
+                  101
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "sol_usd",
+          "type": "u64"
+        },
+        {
+          "name": "btc_usd",
+          "type": "u64"
+        },
+        {
+          "name": "expo",
+          "type": "i32"
+        },
+        {
+          "name": "max_age_secs",
+          "type": "i64"
+        }
+      ]
+    },
+    {
+      "name": "initialize_pool",
+      "discriminator": [
+        95,
+        180,
+        10,
+        172,
+        84,
+        174,
+        232,
+        40
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "btc_mint"
+        },
+        {
+          "name": "oracle",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  111,
+                  114,
+                  97,
+                  99,
+                  108,
+                  101
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "pool",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111,
+                  111,
+                  108
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "btc_mint"
+              }
+            ]
+          }
+        },
+        {
+          "name": "btc_vault",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  118,
+                  97,
+                  117,
+                  108,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pool"
+              }
+            ]
+          }
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "swap_sol_for_exact_btc",
+      "discriminator": [
+        153,
+        244,
+        194,
+        206,
+        95,
+        44,
+        116,
+        247
+      ],
+      "accounts": [
+        {
+          "name": "buyer",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "oracle",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  111,
+                  114,
+                  97,
+                  99,
+                  108,
+                  101
+                ]
+              }
+            ]
+          },
+          "relations": [
+            "pool"
+          ]
+        },
+        {
+          "name": "pool",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  111,
+                  111,
+                  108
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "pool.btc_mint",
+                "account": "Pool"
+              }
+            ]
+          }
+        },
+        {
+          "name": "btc_vault",
+          "writable": true,
+          "relations": [
+            "pool"
+          ]
+        },
+        {
+          "name": "btc_mint",
+          "relations": [
+            "pool"
+          ]
+        },
+        {
+          "name": "destination",
+          "writable": true
+        },
+        {
+          "name": "token_program",
+          "address": "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "btc_out",
+          "type": "u64"
+        },
+        {
+          "name": "max_lamports_in",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "update_prices",
+      "discriminator": [
+        62,
+        161,
+        234,
+        136,
+        106,
+        26,
+        18,
+        160
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "signer": true,
+          "relations": [
+            "oracle"
+          ]
+        },
+        {
+          "name": "oracle",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  111,
+                  114,
+                  97,
+                  99,
+                  108,
+                  101
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "args": [
+        {
+          "name": "sol_usd",
+          "type": "u64"
+        },
+        {
+          "name": "btc_usd",
+          "type": "u64"
+        }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "Oracle",
+      "discriminator": [
+        139,
+        194,
+        131,
+        179,
+        140,
+        179,
+        229,
+        244
+      ]
+    },
+    {
+      "name": "Pool",
+      "discriminator": [
+        241,
+        154,
+        109,
+        4,
+        17,
+        177,
+        109,
+        188
+      ]
+    }
+  ],
+  "events": [
+    {
+      "name": "SwapEvent",
+      "discriminator": [
+        64,
+        198,
+        205,
+        232,
+        38,
+        8,
+        113,
+        226
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "Unauthorized",
+      "msg": "Only the oracle authority can update prices"
+    },
+    {
+      "code": 6001,
+      "name": "InvalidPrice",
+      "msg": "Oracle prices must be positive and expo within [-12, 0]"
+    },
+    {
+      "code": 6002,
+      "name": "InvalidMaxAge",
+      "msg": "Oracle max age must be between 60 and 86400 seconds"
+    },
+    {
+      "code": 6003,
+      "name": "StaleOracle",
+      "msg": "Oracle price is stale"
+    },
+    {
+      "code": 6004,
+      "name": "MathOverflow",
+      "msg": "Arithmetic overflow"
+    },
+    {
+      "code": 6005,
+      "name": "MaxInputExceeded",
+      "msg": "Required SOL input exceeds max_lamports_in"
+    },
+    {
+      "code": 6006,
+      "name": "InsufficientLiquidity",
+      "msg": "Pool vault has insufficient BTC liquidity"
+    },
+    {
+      "code": 6007,
+      "name": "InvalidMint",
+      "msg": "Mint does not match the pool's BTC mint or has wrong decimals"
+    },
+    {
+      "code": 6008,
+      "name": "InvalidVault",
+      "msg": "Vault does not match the pool"
+    },
+    {
+      "code": 6009,
+      "name": "InvalidOracle",
+      "msg": "Oracle does not match the pool"
+    },
+    {
+      "code": 6010,
+      "name": "InvalidAmount",
+      "msg": "Amount must be greater than zero"
+    }
+  ],
+  "types": [
+    {
+      "name": "Oracle",
+      "docs": [
+        "Singleton price oracle, PDA `[b\"oracle\"]`."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "authority",
+            "docs": [
+              "Only signer allowed to update prices."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "sol_usd",
+            "docs": [
+              "SOL/USD price scaled by 10^-expo."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "btc_usd",
+            "docs": [
+              "BTC/USD price scaled by 10^-expo."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "expo",
+            "docs": [
+              "Shared exponent for both prices, fixed at init."
+            ],
+            "type": "i32"
+          },
+          {
+            "name": "updated_at",
+            "docs": [
+              "Clock unix_timestamp of the last init/update."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "max_age_secs",
+            "docs": [
+              "Staleness limit enforced by swap."
+            ],
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Pool",
+      "docs": [
+        "Test-BTC liquidity pool, PDA `[b\"pool\", btc_mint]`. Swap SOL is credited",
+        "as lamports to this account."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "authority",
+            "docs": [
+              "Initializer (informational; no privileged pool instruction exists)."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "btc_mint",
+            "type": "pubkey"
+          },
+          {
+            "name": "btc_vault",
+            "docs": [
+              "SPL token account PDA `[b\"vault\", pool]`, authority = pool."
+            ],
+            "type": "pubkey"
+          },
+          {
+            "name": "oracle",
+            "type": "pubkey"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "vault_bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "SwapEvent",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "buyer",
+            "type": "pubkey"
+          },
+          {
+            "name": "destination",
+            "type": "pubkey"
+          },
+          {
+            "name": "btc_out",
+            "type": "u64"
+          },
+          {
+            "name": "lamports_in",
+            "type": "u64"
+          },
+          {
+            "name": "sol_usd",
+            "type": "u64"
+          },
+          {
+            "name": "btc_usd",
+            "type": "u64"
+          },
+          {
+            "name": "expo",
+            "type": "i32"
+          },
+          {
+            "name": "ts",
+            "type": "i64"
+          }
+        ]
+      }
+    }
+  ]
+}
