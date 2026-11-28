@@ -1,0 +1,23 @@
+# dependencies and build output
+node_modules/
+target/
+.next/
+.anchor/
+test-ledger/
+dist/
+
+# env files (only .env.example is committed)
+.env
+.env.*
+!.env.example
+
+# keypairs
+*-keypair.json
+id.json
+**/keys/
+
+# OS
+.DS_Store
+
+# workflow artifacts
+.agents/
