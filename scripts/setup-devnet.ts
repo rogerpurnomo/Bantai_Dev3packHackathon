@@ -1,7 +1,9 @@
-// Idempotent devnet bootstrap (design §6.1): oracle authority key, test-BTC
-// mint, oracle PDA, pool + vault, liquidity, deployments/devnet.json.
+// Idempotent cluster bootstrap (design §6.1): oracle authority key, test-BTC
+// mint, oracle PDA, pool + vault, liquidity, deployments/<cluster>.json.
 // Every step checks before it acts, so a re-run resumes and creates nothing new.
-// Run after `anchor deploy --provider.cluster devnet`.
+// CLUSTER=devnet (default): run after `anchor deploy --provider.cluster devnet`.
+// CLUSTER=localnet: run against a solana-test-validator started with both programs
+// loaded via --bpf-program (RPC_URL defaults to http://127.0.0.1:8899).
 import * as path from "path";
 import { AnchorProvider, BN, Program, Wallet } from "@anchor-lang/core";
 import {
@@ -22,7 +24,8 @@ import type { MockSwap } from "../target/types/mock_swap";
 import { loadScriptEnv, parseRateMicro } from "./lib/env";
 import { loadKeypair, loadOrCreateKeypair } from "./lib/keypair";
 import { HermesError, fetchHermesPrices } from "./lib/hermes";
-import { Deployments, readDeployments, writeDeployments, DEPLOYMENTS_FILE } from "./lib/deployments";
+import { PriceApiError, fetchCoinGeckoPrices } from "./lib/coingecko";
+import { Deployments, deploymentsFile, readDeployments, writeDeployments } from "./lib/deployments";
 
 const EXPO = -8;
 const MAX_AGE_SECS = 3600;
@@ -70,17 +73,19 @@ async function main() {
     return sendAndConfirmTransaction(connection, tx, signers, { commitment: "confirmed" });
   };
 
-  console.log(`RPC ${env.rpcUrl}`);
+  const file = deploymentsFile(env.cluster);
+  const fileRel = path.relative(process.cwd(), file);
+  console.log(`cluster ${env.cluster}, RPC ${env.rpcUrl}`);
   console.log(`deployer ${deployer.publicKey.toBase58()}`);
 
   // 0. Recorded deployment must belong to these program IDs.
-  const recorded = readDeployments();
+  const recorded = readDeployments(file);
   if (recorded) {
     if (
       recorded.paymentProgramId !== payment.programId.toBase58() ||
       recorded.mockSwapProgramId !== mockSwap.programId.toBase58()
     ) {
-      fail("programs were redeployed with new IDs; delete deployments/devnet.json to re-bootstrap");
+      fail(`programs were redeployed with new IDs; delete ${fileRel} to re-bootstrap`);
     }
   }
   await step("programs deployed", async () => {
@@ -89,7 +94,14 @@ async function main() {
       ["mock_swap", mockSwap.programId],
     ] as const) {
       const info = await connection.getAccountInfo(id);
-      if (!info?.executable) fail(`${name} ${id.toBase58()} is not deployed; run anchor deploy --provider.cluster devnet`);
+      if (!info?.executable) {
+        fail(
+          `${name} ${id.toBase58()} is not deployed; ` +
+            (env.cluster === "localnet"
+              ? "start solana-test-validator with --bpf-program <id> target/deploy/<name>.so for both programs"
+              : "run anchor deploy --provider.cluster devnet"),
+        );
+      }
     }
   });
 
@@ -146,7 +158,7 @@ async function main() {
         fail(
           `Oracle PDA is controlled by ${oracle.authority.toBase58()} (expo ${oracle.expo}), ` +
             `expected ${oracleAuthority.publicKey.toBase58()} (expo ${EXPO}). ` +
-            "Redeploy with new program IDs (anchor keys sync) and delete deployments/devnet.json.",
+            `Redeploy with new program IDs (anchor keys sync) and delete ${fileRel}.`,
         );
       }
       console.log(`oracle ${oraclePda.toBase58()} exists with the expected authority, skipping`);
@@ -154,14 +166,20 @@ async function main() {
     }
     let sol = FALLBACK_SOL_USD;
     let btc = FALLBACK_BTC_USD;
+    // Price source: CoinGecko (keyless, default) or Pyth Hermes (PRICE_SOURCE=pyth, optional PYTH_API_KEY).
+    // On failure fall back to fixed demo prices, with a warning.
+    const sourceName = env.priceSource === "pyth" ? "Pyth Hermes" : "CoinGecko";
     try {
-      const p = await fetchHermesPrices(env.hermesUrl);
+      const p =
+        env.priceSource === "pyth"
+          ? await fetchHermesPrices(env.hermesUrl, { apiKey: env.pythApiKey })
+          : await fetchCoinGeckoPrices(env.coingeckoUrl);
       sol = p.solUsd;
       btc = p.btcUsd;
-      console.log(`Hermes prices: SOL/USD ${sol} BTC/USD ${btc} (expo -8)`);
+      console.log(`${sourceName} prices: SOL/USD ${sol} BTC/USD ${btc} (expo -8)`);
     } catch (e) {
-      if (!(e instanceof HermesError)) throw e;
-      console.warn(`WARNING: Hermes unavailable (${e.message}); using fallback SOL_USD=150 BTC_USD=90000`);
+      if (!(e instanceof HermesError) && !(e instanceof PriceApiError)) throw e;
+      console.warn(`WARNING: ${sourceName} unavailable (${e.message}); using fixed demo prices SOL_USD=150 BTC_USD=90000`);
     }
     const ix = await mockSwap.methods
       .initializeOracle(new BN(sol.toString()), new BN(btc.toString()), EXPO, new BN(MAX_AGE_SECS))
@@ -190,7 +208,7 @@ async function main() {
           fail(
             `Pool PDA ${poolPda.toBase58()} does not match this deployment ` +
               `(${field}: ${actual.toBase58()} != ${expected.toBase58()}). ` +
-              "Redeploy with new program IDs and delete deployments/devnet.json.",
+              `Redeploy with new program IDs and delete ${fileRel}.`,
           );
         }
       }
@@ -232,7 +250,7 @@ async function main() {
 
   // 6. Record public addresses.
   const deployments: Deployments = {
-    cluster: "devnet",
+    cluster: env.cluster,
     paymentProgramId: payment.programId.toBase58(),
     mockSwapProgramId: mockSwap.programId.toBase58(),
     btcMint: btcMint.toBase58(),
@@ -243,13 +261,13 @@ async function main() {
     btcVault: vaultPda.toBase58(),
     updatedAt: new Date().toISOString(),
   };
-  writeDeployments(deployments);
-  console.log(`wrote ${path.relative(process.cwd(), DEPLOYMENTS_FILE)}`);
+  writeDeployments(deployments, file);
+  console.log(`wrote ${fileRel}`);
 
   // 7. Next steps. The secret itself is never printed.
   const keyPath = env.oracleAuthorityKeypair;
   console.log("\nNext steps:");
-  console.log("  npm run sync");
+  console.log(`  ${env.cluster === "devnet" ? "" : `CLUSTER=${env.cluster} `}npm run sync`);
   console.log(
     `  Set ORACLE_AUTHORITY_SECRET to the JSON array in ${keyPath} ` +
       `(e.g. ORACLE_AUTHORITY_SECRET="$(cat ${keyPath})"); a base58 secret key is also accepted.`,

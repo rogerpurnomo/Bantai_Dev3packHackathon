@@ -21,3 +21,6 @@ id.json
 
 # workflow artifacts
 .agents/
+# local-validator addresses (regenerated after every validator reset)
+deployments/localnet.json
+backend/src/generated/localnet.json

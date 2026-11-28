@@ -43,7 +43,7 @@ function readFeed(parsed: ParsedFeed[], id: string, label: string, nowSecs: numb
 
 export async function fetchHermesPrices(
   hermesUrl: string,
-  opts: { timeoutMs?: number; nowSecs?: number; fetchImpl?: typeof fetch } = {},
+  opts: { timeoutMs?: number; nowSecs?: number; fetchImpl?: typeof fetch; apiKey?: string } = {},
 ): Promise<HermesPrices> {
   const url =
     `${hermesUrl.replace(/\/+$/, "")}/v2/updates/price/latest` +
@@ -51,7 +51,8 @@ export async function fetchHermesPrices(
   const doFetch = opts.fetchImpl ?? fetch;
   let body: unknown;
   try {
-    const res = await doFetch(url, { signal: AbortSignal.timeout(opts.timeoutMs ?? 3000) });
+    const headers: Record<string, string> = opts.apiKey ? { Authorization: `Bearer ${opts.apiKey}` } : {};
+    const res = await doFetch(url, { headers, signal: AbortSignal.timeout(opts.timeoutMs ?? 3000) });
     if (!res.ok) throw new HermesError(`Hermes HTTP ${res.status}`);
     body = await res.json();
   } catch (e) {

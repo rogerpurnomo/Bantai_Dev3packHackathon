@@ -5,7 +5,7 @@ import * as fs from "fs";
 import * as path from "path";
 import { convertIdlToCamelCase } from "@anchor-lang/core";
 import { ROOT } from "./lib/env";
-import { DEPLOYMENTS_FILE } from "./lib/deployments";
+import { deploymentsFile } from "./lib/deployments";
 
 const PROGRAMS = [
   { name: "payment_program", typeName: "PaymentProgram" },
@@ -15,6 +15,13 @@ const PROGRAMS = [
 const OUT = path.join(ROOT, "backend", "src", "generated");
 
 function main(): number {
+  // CLUSTER (devnet | localnet, default devnet) picks deployments/<cluster>.json.
+  const cluster = process.env.CLUSTER?.trim() || "devnet";
+  if (cluster !== "devnet" && cluster !== "localnet") {
+    console.error("sync-idl: CLUSTER must be devnet or localnet");
+    return 1;
+  }
+  const DEPLOYMENTS_FILE = deploymentsFile(cluster);
   // Check every source before copying anything, so a failure leaves no partial sync.
   for (const p of PROGRAMS) {
     const idl = path.join(ROOT, "target", "idl", `${p.name}.json`);
@@ -24,7 +31,10 @@ function main(): number {
     }
   }
   if (!fs.existsSync(DEPLOYMENTS_FILE)) {
-    console.error(`sync-idl: ${path.relative(ROOT, DEPLOYMENTS_FILE)} not found; run npm run setup:devnet first`);
+    console.error(
+      `sync-idl: ${path.relative(ROOT, DEPLOYMENTS_FILE)} not found; run ` +
+        `${cluster === "devnet" ? "" : `CLUSTER=${cluster} `}npm run setup:devnet first`,
+    );
     return 1;
   }
 
@@ -51,8 +61,8 @@ function main(): number {
     console.log(`synced ${p.name} IDL and types`);
   }
 
-  fs.copyFileSync(DEPLOYMENTS_FILE, path.join(OUT, "devnet.json"));
-  console.log("synced deployments/devnet.json");
+  fs.copyFileSync(DEPLOYMENTS_FILE, path.join(OUT, `${cluster}.json`));
+  console.log(`synced deployments/${cluster}.json -> backend/src/generated/${cluster}.json`);
   return 0;
 }
 
