@@ -1,0 +1,12 @@
+{
+  "btcDecimals": 8,
+  "btcMint": "8EdCeE88s9faLgNt3kykbotwn4TdeB2VXJNdoomFmJTT",
+  "btcVault": "CB1dMRYz9xVHRDETXaXBpyTYAdeJk9JEufww1UPHmzqh",
+  "cluster": "devnet",
+  "mockSwapProgramId": "5mmeGwSoSPbFJQ4Rx97mteuMskYoEzzXN4gYj3vp7F8H",
+  "oracle": "78tG88Hu7ZvL1BXMyFAp13mC4m7opBrNYWCFgd5iz8Qy",
+  "oracleAuthority": "ARYqfC8GrVfNCUFN8G4z7FeMwtv2CNBvBqtMVP1Ukva9",
+  "paymentProgramId": "EX2bc6YnPEFC17AScyxfWkZoHkNWr2rKCTiCN3o9dY3a",
+  "pool": "2p33YAQwDxUX51HtXK8idigVZuEZpPi7H6Kj2KWrYp1a",
+  "updatedAt": "2026-11-28T19:02:05.250Z"
+}
