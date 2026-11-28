@@ -1,6 +1,6 @@
 "use client";
-
 import { useEffect, useState } from "react";
+import { Timer } from "lucide-react";
 import { formatCountdown } from "@/lib/format";
 
 /** Current unix time in seconds, re-rendering every second. */
@@ -16,8 +16,11 @@ export function useNowSecs(): number {
 export default function Countdown({ secondsLeft }: { secondsLeft: number }) {
   const expired = secondsLeft <= 0;
   return (
-    <div className={`text-sm font-medium ${expired ? "text-red-600" : "text-gray-700"}`}>
+    <span
+      className={`inline-flex items-center gap-space-xs rounded-full px-space-md py-1.5 text-label-lg tabular-nums ${expired ? "bg-surface-container-highest text-on-surface-variant" : "bg-surface-container-low text-plum"}`}
+    >
+      <Timer size={16} strokeWidth={1.75} aria-hidden />
       {expired ? "Expired" : `Expires in ${formatCountdown(secondsLeft)}`}
-    </div>
+    </span>
   );
 }

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
+import { Download, Link2 } from "lucide-react";
 
 /** Renders the backend's solanaPayUrl. The QR is never stored anywhere. */
 export default function InvoiceQr({ solanaPayUrl, invoicePda }: { solanaPayUrl: string; invoicePda: string }) {
@@ -41,26 +42,17 @@ export default function InvoiceQr({ solanaPayUrl, invoicePda }: { solanaPayUrl: 
   };
 
   return (
-    <div>
-      <div className="mb-4 flex justify-center">
-        <div className="rounded-xl border-2 border-gray-100 bg-white p-4">
-          <QRCodeSVG id={svgId} value={solanaPayUrl} size={256} level="M" bgColor="#FFFFFF" fgColor="#000000" />
-        </div>
+    <div className="flex flex-col items-center gap-space-sm">
+      <div className="rounded-lg bg-surface-container-lowest p-space-md ring-1 ring-surface-container">
+        <QRCodeSVG id={svgId} value={solanaPayUrl} size={272} level="M" bgColor="#FFFFFF" fgColor="#000000" />
       </div>
-      <p className="mb-4 text-center text-sm text-gray-600">Scan with a Solana Pay wallet (Phantom, Solflare) to pay</p>
-      <div className="flex gap-3">
-        <button
-          type="button"
-          onClick={handleCopy}
-          className="flex-1 rounded-lg border border-gray-300 px-4 py-2 font-medium text-gray-700 transition-colors hover:bg-gray-50"
-        >
-          {copied ? "Copied!" : "Copy URL"}
+      <div className="flex gap-space-md text-label-md text-on-surface-variant">
+        <button type="button" onClick={handleCopy} className="inline-flex items-center gap-space-xs hover:text-plum cursor-pointer">
+          <Link2 size={14} strokeWidth={1.75} aria-hidden />
+          {copied ? "Copied!" : "Copy payment link"}
         </button>
-        <button
-          type="button"
-          onClick={handleDownload}
-          className="flex-1 rounded-lg border border-gray-300 px-4 py-2 font-medium text-gray-700 transition-colors hover:bg-gray-50"
-        >
+        <button type="button" onClick={handleDownload} className="inline-flex items-center gap-space-xs hover:text-plum cursor-pointer">
+          <Download size={14} strokeWidth={1.75} aria-hidden />
           Download QR
         </button>
       </div>

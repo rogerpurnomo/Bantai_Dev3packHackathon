@@ -1,25 +1,123 @@
 @import "tailwindcss";
 
-/* Palette migrated from the old app/tailwind.config.js */
+/*
+ * Bantai design tokens, from design/stitch/DESIGN.md (Google Stitch).
+ * Components use these names only; no hex values in components.
+ */
 @theme {
-  --color-primary-50: #f0f9ff;
-  --color-primary-100: #e0f2fe;
-  --color-primary-500: #0ea5e9;
-  --color-primary-600: #0284c7;
-  --color-primary-700: #0369a1;
-  --color-secondary-500: #8b5cf6;
-  --color-secondary-600: #7c3aed;
-}
+  /* Material-style roles (DESIGN.md "colors") */
+  --color-surface: #fcf9f4;
+  --color-surface-dim: #dcdad5;
+  --color-surface-bright: #fcf9f4;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container-low: #f6f3ee;
+  --color-surface-container: #f0ede8;
+  --color-surface-container-high: #ebe8e3;
+  --color-surface-container-highest: #e5e2dd;
+  --color-on-surface: #1c1c19;
+  --color-on-surface-variant: #4d444a;
+  --color-inverse-surface: #31302d;
+  --color-inverse-on-surface: #f3f0eb;
+  --color-outline: #7e747a;
+  --color-outline-variant: #cfc3ca;
+  --color-primary: #241022;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #3a2437;
+  --color-on-primary-container: #a88aa1;
+  --color-secondary: #506600;
+  --color-secondary-container: #d0ef78;
+  --color-on-secondary-container: #556d00;
+  --color-tertiary-fixed: #efdcf4;
+  --color-tertiary-fixed-dim: #d2c1d8;
+  --color-on-tertiary-fixed-variant: #4f4255;
+  --color-error: #ba1a1a;
+  --color-error-container: #ffdad6;
+  --color-on-error-container: #93000a;
 
-:root {
-  --foreground-rgb: 0, 0, 0;
-  --background-start-rgb: 214, 219, 220;
-  --background-end-rgb: 255, 255, 255;
+  /* Brand palette (DESIGN.md "Colors" and the style sheet) */
+  --color-plum: #3a2437;
+  --color-lime: #d8f77f;
+  --color-lavender: #c9b8cf;
+  --color-mauve: #8e7290;
+  --color-canvas: #f6f3ee;
+  --color-rose: #e0556b;
+  --color-rose-soft: #fbe3e7;
+
+  /* Fonts (next/font variables set on <html>) */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-dm-serif), ui-serif, Georgia, serif;
+
+  /* Type scale (DESIGN.md "typography") */
+  --text-display-lg: 36px;
+  --text-display-lg--line-height: 42px;
+  --text-display-lg--letter-spacing: -0.02em;
+  --text-display-lg--font-weight: 400;
+  --text-headline-lg: 28px;
+  --text-headline-lg--line-height: 34px;
+  --text-headline-lg--letter-spacing: -0.01em;
+  --text-headline-lg--font-weight: 400;
+  --text-headline-md: 20px;
+  --text-headline-md--line-height: 26px;
+  --text-headline-md--letter-spacing: -0.01em;
+  --text-headline-md--font-weight: 600;
+  --text-headline-sm: 17px;
+  --text-headline-sm--line-height: 22px;
+  --text-headline-sm--font-weight: 600;
+  --text-numeral-xl: 48px;
+  --text-numeral-xl--line-height: 56px;
+  --text-numeral-xl--letter-spacing: -0.02em;
+  --text-numeral-xl--font-weight: 700;
+  --text-numeral-lg: 32px;
+  --text-numeral-lg--line-height: 38px;
+  --text-numeral-lg--letter-spacing: -0.02em;
+  --text-numeral-lg--font-weight: 700;
+  --text-numeral-md: 22px;
+  --text-numeral-md--line-height: 28px;
+  --text-numeral-md--letter-spacing: -0.01em;
+  --text-numeral-md--font-weight: 700;
+  --text-body-lg: 16px;
+  --text-body-lg--line-height: 24px;
+  --text-body-md: 14px;
+  --text-body-md--line-height: 20px;
+  --text-label-lg: 14px;
+  --text-label-lg--line-height: 20px;
+  --text-label-lg--font-weight: 600;
+  --text-label-md: 12px;
+  --text-label-md--line-height: 16px;
+  --text-label-md--font-weight: 500;
+  --text-label-sm: 11px;
+  --text-label-sm--line-height: 14px;
+  --text-label-sm--letter-spacing: 0.02em;
+  --text-label-sm--font-weight: 500;
+
+  /* Radii (DESIGN.md "rounded"; cards use 20px) */
+  --radius-sm: 0.25rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+  --radius-card: 1.25rem;
+
+  /* Spacing (DESIGN.md "spacing") */
+  --spacing-gutter: 1rem;
+  --spacing-margin: 1.25rem;
+  --spacing-space-xs: 0.25rem;
+  --spacing-space-sm: 0.5rem;
+  --spacing-space-md: 1rem;
+  --spacing-space-lg: 1.5rem;
+  --spacing-space-xl: 2rem;
+
+  /* Elevation (DESIGN.md "Elevation & Depth") */
+  --shadow-card: 0 4px 20px rgba(58, 36, 55, 0.05);
+  --shadow-overlay: 0 12px 32px rgba(58, 36, 55, 0.12);
+  --shadow-header: 0 1px 8px rgba(0, 0, 0, 0.04);
+
+  --container-page: 1200px;
 }
 
 body {
-  color: rgb(var(--foreground-rgb));
-  background: linear-gradient(to bottom, transparent, rgb(var(--background-end-rgb))) rgb(var(--background-start-rgb));
+  background: var(--color-canvas);
+  color: var(--color-on-surface);
+  font-family: var(--font-sans);
   min-height: 100vh;
 }
 

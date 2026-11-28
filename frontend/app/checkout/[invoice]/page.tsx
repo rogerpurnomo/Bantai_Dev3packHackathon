@@ -1,20 +1,22 @@
 "use client";
-
+import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useParams } from "next/navigation";
 import { useWallet } from "@solana/wallet-adapter-react";
-import { WalletMultiButton } from "@solana/wallet-adapter-react-ui";
+import { useWalletModal } from "@solana/wallet-adapter-react-ui";
+import { ArrowLeft, Plus, ShieldCheck, Timer, Wallet, X } from "lucide-react";
 import { ApiError, apiFetch, type InvoiceView, type TxResponse } from "@/lib/api";
-import { toUserMessage } from "@/lib/errors";
-import { explorerAddressUrl, formatMyr, formatSlippage, formatUsd } from "@/lib/format";
+import { describeError, type DescribedError } from "@/lib/errors";
+import { clusterLabel, formatSlippage, formatSolEstimate, formatUsd } from "@/lib/format";
 import { signAndSubmit } from "@/lib/tx";
-import ConfigBanner from "@/components/ConfigBanner";
 import Countdown, { useNowSecs } from "@/components/Countdown";
-import Disclosure from "@/components/Disclosure";
-import ErrorAlert from "@/components/ErrorAlert";
+import ErrorBanner from "@/components/ErrorBanner";
 import InvoiceQr from "@/components/InvoiceQr";
+import { LoadingState } from "@/components/MerchantStates";
+import PaymentSuccess from "@/components/PaymentSuccess";
 import { useBackendInfo } from "@/components/Providers";
-import WakeHint from "@/components/WakeHint";
+import type { TxPhase } from "@/components/useMerchant";
+import { btn, Card, Chip, Money, Spinner, StateBlock } from "@/components/ui";
 
 const POLL_MS = 2_500;
 // DR-4: the backend reports "Expired" from its own clock. A payment can still
@@ -31,12 +33,14 @@ export default function CheckoutPage() {
   const params = useParams<{ invoice: string }>();
   const pda = params.invoice;
   const { publicKey, signTransaction } = useWallet();
+  const { setVisible } = useWalletModal();
   const { cluster } = useBackendInfo();
   const now = useNowSecs();
   const [invoice, setInvoice] = useState<InvoiceView | null>(null);
-  const [loadError, setLoadError] = useState<string | null>(null);
-  const [payError, setPayError] = useState<string | null>(null);
-  const [paying, setPaying] = useState(false);
+  const [loadError, setLoadError] = useState<{ error: DescribedError; final: boolean } | null>(null);
+  const [payError, setPayError] = useState<DescribedError | null>(null);
+  const [phase, setPhase] = useState<TxPhase>("idle");
+  const [signature, setSignature] = useState<string | null>(null);
   const pollNow = useRef<() => void>(() => {});
 
   useEffect(() => {
@@ -53,9 +57,10 @@ export default function CheckoutPage() {
         next = !isTerminal(inv);
       } catch (err) {
         if (!live) return;
-        setLoadError(toUserMessage(err));
         // A bad or unknown address will not fix itself; other errors are retried.
-        next = !(err instanceof ApiError && (err.status === 400 || err.status === 404));
+        const final = err instanceof ApiError && (err.status === 400 || err.status === 404);
+        setLoadError({ error: describeError(err), final });
+        next = !final;
       }
       if (live && next) timer = setTimeout(tick, POLL_MS);
     };
@@ -68,22 +73,26 @@ export default function CheckoutPage() {
   }, [pda]);
 
   const pay = useCallback(async () => {
-    if (!publicKey) return;
-    setPaying(true);
+    if (!publicKey) {
+      setVisible(true);
+      return;
+    }
+    setPhase("signing");
     setPayError(null);
     try {
       const { transaction } = await apiFetch<TxResponse & { message: string }>(`/pay/${pda}`, {
         method: "POST",
         body: JSON.stringify({ account: publicKey.toBase58() }),
       });
-      await signAndSubmit(transaction, signTransaction);
+      const sig = await signAndSubmit(transaction, signTransaction, () => setPhase("submitting"));
+      setSignature(sig);
       pollNow.current();
     } catch (err) {
-      setPayError(toUserMessage(err));
+      setPayError(describeError(err));
     } finally {
-      setPaying(false);
+      setPhase("idle");
     }
-  }, [pda, publicKey, signTransaction]);
+  }, [pda, publicKey, signTransaction, setVisible]);
 
   const secondsLeft = invoice ? invoice.expiresAt - now : 0;
   // Paid/Cancelled always win (a late poll can still flip an expired view to Paid).
@@ -95,101 +104,119 @@ export default function CheckoutPage() {
         : invoice.status === "Expired" || secondsLeft <= 0
           ? "Expired"
           : "Pending";
-  const payable = shownStatus === "Pending";
+
+  if (invoice && shownStatus === "Paid") {
+    return <PaymentSuccess invoice={invoice} signature={signature} cluster={cluster} />;
+  }
 
   return (
-    <main className="mx-auto max-w-xl space-y-6 p-6">
-      <header className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl font-bold text-gray-900">Bantai checkout</h1>
-        <WalletMultiButton />
-      </header>
-      <ConfigBanner />
-      <WakeHint />
-      <ErrorAlert message={loadError} />
+    <div className="mx-auto flex w-full max-w-[480px] flex-col items-center gap-space-lg">
+      {loadError && <div className="w-full"><ErrorBanner error={loadError.error} onRetry={loadError.final ? undefined : () => pollNow.current()} /></div>}
 
-      {invoice && (
-        <section className="rounded-2xl bg-white p-6 shadow-lg">
-          <div className="mb-4 flex items-center justify-between">
-            <span className="text-3xl font-bold text-gray-900">{formatMyr(invoice.myrSen)}</span>
-            <StatusBadge status={shownStatus ?? invoice.status} />
-          </div>
-          <dl className="mb-6 space-y-2 text-sm">
-            <Row label="USD" value={formatUsd(invoice.usdCents)} />
-            <Row label="Merchant receives" value={`${invoice.btcDisplay} test BTC`} />
-            <Row label="You pay (est.)" value={`≈${invoice.estimatedSol.display} SOL`} />
-            <Row label="Max slippage" value={formatSlippage(invoice.slippageBps)} />
-          </dl>
+      {!invoice && !loadError && <LoadingState label="Loading invoice…" />}
 
-          {payable && (
-            <>
-              <div className="mb-4 text-center">
-                <Countdown secondsLeft={secondsLeft} />
-              </div>
+      {!invoice && loadError?.final && (
+        <Card className="w-full">
+          <StateBlock
+            icon={X}
+            tone="rose"
+            title="Invoice not found"
+            action={
+              <Link href="/" className={btn.primary}>
+                Back to dashboard
+              </Link>
+            }
+          >
+            This link does not point to a Bantai invoice on {clusterLabel(cluster)}.
+          </StateBlock>
+        </Card>
+      )}
+
+      {invoice && shownStatus && (
+        <>
+          <StatusLine status={shownStatus} />
+
+          {shownStatus === "Pending" ? (
+            <Card className="flex w-full flex-col items-center gap-space-md p-space-xl text-center">
               <InvoiceQr solanaPayUrl={invoice.solanaPayUrl} invoicePda={invoice.pda} />
-              <div className="mt-6 border-t border-gray-100 pt-6">
-                {publicKey ? (
-                  <button
-                    type="button"
-                    disabled={paying}
-                    onClick={pay}
-                    className="w-full rounded-lg bg-primary-500 px-4 py-3 font-medium text-white hover:bg-primary-600 disabled:opacity-50"
-                  >
-                    {paying ? "Waiting for wallet…" : "Pay with connected browser wallet"}
-                  </button>
-                ) : (
-                  <p className="text-center text-sm text-gray-600">Or connect a browser wallet to pay from this page.</p>
-                )}
-                <div className="mt-3">
-                  <ErrorAlert message={payError} />
-                </div>
+              <div className="mt-space-sm flex items-center gap-space-sm">
+                <Money sen={invoice.myrSen} className="text-numeral-lg text-plum" />
+                <Chip tone="lime">{clusterLabel(cluster)}</Chip>
               </div>
-            </>
+              <QuoteLine invoice={invoice} />
+              <Countdown secondsLeft={secondsLeft} />
+              <p className="flex items-center gap-space-xs text-label-md text-on-surface-variant">
+                <ShieldCheck size={16} strokeWidth={1.75} className="text-secondary" aria-hidden />
+                Slippage protection: {formatSlippage(invoice.slippageBps)}
+              </p>
+            </Card>
+          ) : (
+            <Card className="w-full">
+              <StateBlock
+                icon={shownStatus === "Expired" ? Timer : X}
+                tone={shownStatus === "Expired" ? "grey" : "rose"}
+                title={shownStatus === "Expired" ? "Invoice expired" : "Invoice cancelled"}
+                action={
+                  <Link href="/" className={btn.primary}>
+                    <Plus size={18} strokeWidth={1.75} aria-hidden />
+                    Create new QR
+                  </Link>
+                }
+              >
+                <p>
+                  <Money sen={invoice.myrSen} className="font-bold text-on-surface" />{" "}
+                  {shownStatus === "Expired"
+                    ? "was not paid in time, so this QR can no longer be paid. Create a new QR for the sale."
+                    : "was cancelled by the merchant. Nothing was charged."}
+                </p>
+              </StateBlock>
+            </Card>
           )}
 
-          {shownStatus === "Expired" && (
-            <p className="text-center text-gray-700">This invoice has expired. Ask the merchant for a new one.</p>
-          )}
-          {shownStatus === "Cancelled" && (
-            <p className="text-center text-gray-700">The merchant cancelled this invoice.</p>
-          )}
-          {shownStatus === "Paid" && (
-            <div className="text-center">
-              <p className="mb-2 text-lg font-semibold text-green-700">Payment received</p>
-              <a
-                href={explorerAddressUrl(invoice.pda, cluster)}
-                target="_blank"
-                rel="noreferrer"
-                className="text-sm text-primary-600 underline"
-              >
-                View invoice on Solana Explorer
-              </a>
+          {shownStatus === "Pending" && (
+            <div className="flex w-full flex-col items-center gap-space-sm">
+              <button type="button" disabled={phase !== "idle"} onClick={pay} className={`${btn.white} w-full`}>
+                {phase !== "idle" ? <Spinner /> : <Wallet size={18} strokeWidth={1.75} aria-hidden />}
+                {phase === "signing"
+                  ? "Approve in your wallet…"
+                  : phase === "submitting"
+                    ? "Confirming payment…"
+                    : "Pay with browser wallet"}
+              </button>
+              <p className="text-label-md text-on-surface-variant">
+                Scan with Phantom or Solflare (set to {clusterLabel(cluster)})
+              </p>
+              <div className="w-full">
+                <ErrorBanner error={payError} onRetry={pay} />
+              </div>
             </div>
           )}
-        </section>
-      )}
-      {!invoice && !loadError && <p className="text-gray-600">Loading invoice…</p>}
 
-      <Disclosure />
-    </main>
+          <Link href="/" className="inline-flex items-center gap-space-xs text-label-lg text-plum hover:underline">
+            <ArrowLeft size={16} strokeWidth={1.75} aria-hidden />
+            Back to dashboard
+          </Link>
+        </>
+      )}
+    </div>
   );
 }
 
-const STATUS_STYLE: Record<string, string> = {
-  Pending: "bg-yellow-100 text-yellow-800",
-  Paid: "bg-green-100 text-green-800",
-  Cancelled: "bg-gray-100 text-gray-700",
-  Expired: "bg-red-100 text-red-700",
-};
-
-function StatusBadge({ status }: { status: string }) {
-  return <span className={`rounded-full px-3 py-1 text-sm font-medium ${STATUS_STYLE[status] ?? ""}`}>{status}</span>;
+function StatusLine({ status }: { status: "Pending" | "Expired" | "Cancelled" | "Paid" }) {
+  const text = status === "Pending" ? "Waiting for payment" : status === "Expired" ? "Payment window closed" : "Invoice cancelled";
+  const dot = status === "Pending" ? "bg-mauve animate-pulse" : status === "Expired" ? "bg-outline" : "bg-rose";
+  return (
+    <p className="flex items-center gap-space-sm text-label-lg text-on-surface" role="status">
+      <span className={`h-2 w-2 rounded-full ${dot}`} aria-hidden />
+      {text}
+    </p>
+  );
 }
 
-function Row({ label, value }: { label: string; value: string }) {
+function QuoteLine({ invoice }: { invoice: InvoiceView }) {
   return (
-    <div className="flex justify-between border-b border-gray-100 py-1">
-      <dt className="text-gray-600">{label}</dt>
-      <dd className="font-medium text-gray-900">{value}</dd>
-    </div>
+    <p className="text-body-md text-on-surface-variant tabular-nums">
+      ≈ {formatUsd(invoice.usdCents)} USD • {invoice.btcDisplay} BTC • ~{formatSolEstimate(invoice.estimatedSol.display)} SOL
+    </p>
   );
 }

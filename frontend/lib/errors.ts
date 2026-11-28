@@ -24,3 +24,33 @@ export function toUserMessage(err: unknown): string {
 }
 
 export const isAbort = (err: unknown) => err instanceof DOMException && err.name === "AbortError";
+
+export type ErrorKind = "rejected" | "insufficientSol" | "wrongNetwork" | "offline" | "other";
+export type DescribedError = { kind: ErrorKind; title: string; message: string };
+
+/** Maps an error to one of the designed edge states, using real backend codes only. */
+export function describeError(err: unknown): DescribedError {
+  if (isWalletRejection(err)) {
+    return { kind: "rejected", title: "Transaction rejected", message: "You declined the request in your wallet. Nothing was sent." };
+  }
+  if (err instanceof ApiError) {
+    if (err.code === "InsufficientFunds") {
+      return {
+        kind: "insufficientSol",
+        title: "Not enough SOL",
+        message: "This wallet does not have enough devnet SOL for this transaction. Get free devnet SOL at faucet.solana.com and try again.",
+      };
+    }
+    if (err.code === "BlockhashExpired") {
+      return {
+        kind: "wrongNetwork",
+        title: "Wrong network or expired transaction",
+        message: "The signed transaction was not valid on Solana Devnet. Set your wallet to Devnet, then try again.",
+      };
+    }
+    if (err.code === "Timeout" || err.code === "NetworkError") {
+      return { kind: "offline", title: "Can't reach the Bantai server", message: err.message };
+    }
+  }
+  return { kind: "other", title: "Something went wrong", message: toUserMessage(err) };
+}
