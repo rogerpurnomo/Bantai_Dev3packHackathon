@@ -1,4 +1,5 @@
 import { ApiError } from "./api";
+import { clusterLabel } from "./format";
 
 const REJECT_RE = /reject|cancel|declin|denied/i;
 
@@ -29,7 +30,8 @@ export type ErrorKind = "rejected" | "insufficientSol" | "wrongNetwork" | "offli
 export type DescribedError = { kind: ErrorKind; title: string; message: string };
 
 /** Maps an error to one of the designed edge states, using real backend codes only. */
-export function describeError(err: unknown): DescribedError {
+export function describeError(err: unknown, cluster: string | null): DescribedError {
+  const network = clusterLabel(cluster);
   if (isWalletRejection(err)) {
     return { kind: "rejected", title: "Transaction rejected", message: "You declined the request in your wallet. Nothing was sent." };
   }
@@ -38,14 +40,16 @@ export function describeError(err: unknown): DescribedError {
       return {
         kind: "insufficientSol",
         title: "Not enough SOL",
-        message: "This wallet does not have enough devnet SOL for this transaction. Get free devnet SOL at faucet.solana.com and try again.",
+        message: cluster === "localnet"
+            ? "This wallet does not have enough SOL on the local test validator. Airdrop SOL to it (solana airdrop) and try again."
+            : `This wallet does not have enough ${network} SOL for this transaction. Get free ${network} SOL at faucet.solana.com and try again.`,
       };
     }
     if (err.code === "BlockhashExpired") {
       return {
         kind: "wrongNetwork",
         title: "Wrong network or expired transaction",
-        message: "The signed transaction was not valid on Solana Devnet. Set your wallet to Devnet, then try again.",
+        message: `The signed transaction was not valid on Solana ${network}. Set your wallet to ${network}, then try again.`,
       };
     }
     if (err.code === "Timeout" || err.code === "NetworkError") {

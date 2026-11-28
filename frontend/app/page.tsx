@@ -9,6 +9,7 @@ import Disclosure from "@/components/Disclosure";
 import InvoiceList, { MERCHANT_NAME } from "@/components/InvoiceList";
 import { MerchantGate } from "@/components/MerchantStates";
 import NewSale from "@/components/NewSale";
+import { useBackendInfo } from "@/components/Providers";
 import { useMerchant, type TxPhase } from "@/components/useMerchant";
 import { Card, StateBlock } from "@/components/ui";
 
@@ -16,6 +17,7 @@ export default function Overview() {
   const router = useRouter();
   const m = useMerchant();
   const { owner, signTransaction } = m;
+  const { cluster } = useBackendInfo();
   const [phase, setPhase] = useState<TxPhase>("idle");
   const [createError, setCreateError] = useState<DescribedError | null>(null);
   const [invoiceRefresh, setInvoiceRefresh] = useState(0);
@@ -34,13 +36,13 @@ export default function Overview() {
         setInvoiceRefresh((n) => n + 1);
         router.push("/checkout/" + invoicePda);
       } catch (err) {
-        setCreateError(describeError(err));
+        setCreateError(describeError(err, cluster));
         setInvoiceRefresh((n) => n + 1);
       } finally {
         setPhase("idle");
       }
     },
-    [owner, signTransaction, router],
+    [owner, signTransaction, router, cluster],
   );
 
   const registered = m.state.kind === "registered";

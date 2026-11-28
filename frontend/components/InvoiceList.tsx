@@ -8,6 +8,7 @@ import { formatRelative, isToday, shortKey } from "@/lib/format";
 import { signAndSubmit, type SignFn } from "@/lib/tx";
 import { useNowSecs } from "./Countdown";
 import ErrorBanner from "./ErrorBanner";
+import { useBackendInfo } from "./Providers";
 import { StatusChip, StatusIcon } from "./Status";
 import { btn, Card, Chip, Money, Spinner, StateBlock } from "./ui";
 
@@ -26,6 +27,7 @@ type Props = {
 
 export default function InvoiceList({ owner, signTransaction, refreshToken, variant }: Props) {
   const now = useNowSecs();
+  const { cluster } = useBackendInfo();
   const [invoices, setInvoices] = useState<InvoiceView[] | null>(null);
   const [error, setError] = useState<DescribedError | null>(null);
   const [cancelling, setCancelling] = useState<{ pda: string; signed: boolean } | null>(null);
@@ -42,12 +44,12 @@ export default function InvoiceList({ owner, signTransaction, refreshToken, vari
         setError(null);
       })
       .catch((err) => {
-        if (live) setError(describeError(err));
+        if (live) setError(describeError(err, cluster));
       });
     return () => {
       live = false;
     };
-  }, [owner, refreshToken, tick]);
+  }, [owner, refreshToken, tick, cluster]);
 
   useEffect(() => {
     const id = setInterval(refresh, 10_000);
@@ -64,7 +66,7 @@ export default function InvoiceList({ owner, signTransaction, refreshToken, vari
       });
       await signAndSubmit(transaction, signTransaction, () => setCancelling({ pda, signed: true }));
     } catch (err) {
-      setError(describeError(err));
+      setError(describeError(err, cluster));
     } finally {
       setCancelling(null);
       refresh();

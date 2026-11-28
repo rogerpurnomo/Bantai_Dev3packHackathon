@@ -10,6 +10,7 @@ import { describeError, type DescribedError } from "@/lib/errors";
 import { clusterLabel, formatSlippage, formatSolEstimate, formatUsd } from "@/lib/format";
 import { signAndSubmit } from "@/lib/tx";
 import Countdown, { useNowSecs } from "@/components/Countdown";
+import Disclosure from "@/components/Disclosure";
 import ErrorBanner from "@/components/ErrorBanner";
 import InvoiceQr from "@/components/InvoiceQr";
 import { LoadingState } from "@/components/MerchantStates";
@@ -59,7 +60,7 @@ export default function CheckoutPage() {
         if (!live) return;
         // A bad or unknown address will not fix itself; other errors are retried.
         const final = err instanceof ApiError && (err.status === 400 || err.status === 404);
-        setLoadError({ error: describeError(err), final });
+        setLoadError({ error: describeError(err, cluster), final });
         next = !final;
       }
       if (live && next) timer = setTimeout(tick, POLL_MS);
@@ -70,7 +71,7 @@ export default function CheckoutPage() {
       live = false;
       clearTimeout(timer);
     };
-  }, [pda]);
+  }, [pda, cluster]);
 
   const pay = useCallback(async () => {
     if (!publicKey) {
@@ -88,11 +89,11 @@ export default function CheckoutPage() {
       setSignature(sig);
       pollNow.current();
     } catch (err) {
-      setPayError(describeError(err));
+      setPayError(describeError(err, cluster));
     } finally {
       setPhase("idle");
     }
-  }, [pda, publicKey, signTransaction, setVisible]);
+  }, [pda, publicKey, signTransaction, setVisible, cluster]);
 
   const secondsLeft = invoice ? invoice.expiresAt - now : 0;
   // Paid/Cancelled always win (a late poll can still flip an expired view to Paid).
@@ -198,6 +199,8 @@ export default function CheckoutPage() {
           </Link>
         </>
       )}
+
+      <Disclosure />
     </div>
   );
 }
@@ -216,7 +219,7 @@ function StatusLine({ status }: { status: "Pending" | "Expired" | "Cancelled" | 
 function QuoteLine({ invoice }: { invoice: InvoiceView }) {
   return (
     <p className="text-body-md text-on-surface-variant tabular-nums">
-      ≈ {formatUsd(invoice.usdCents)} USD • {invoice.btcDisplay} BTC • ~{formatSolEstimate(invoice.estimatedSol.display)} SOL
+      ≈ {formatUsd(invoice.usdCents)} USD • {invoice.btcDisplay} test BTC • ~{formatSolEstimate(invoice.estimatedSol.display)} SOL
     </p>
   );
 }

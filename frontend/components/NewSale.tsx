@@ -38,14 +38,14 @@ export default function NewSale({ onCreate, phase, error }: Props) {
       } catch (err) {
         if (isAbort(err)) return;
         setQuote(null);
-        setQuoteError(describeError(err));
+        setQuoteError(describeError(err, cluster));
       }
     }, 300);
     return () => {
       clearTimeout(timer);
       ctrl.abort();
     };
-  }, [myr, valid]);
+  }, [myr, valid, cluster]);
 
   const press = useCallback(
     (key: string) => {
@@ -64,21 +64,22 @@ export default function NewSale({ onCreate, phase, error }: Props) {
     if (valid && !busy) void onCreate(myr);
   }, [valid, busy, onCreate, myr]);
 
-  // Physical keyboard works like the keypad.
+  // Physical digit, "." and Backspace keys work like the keypad, except while a menu or dialog
+  // (wallet menu, wallet modal) is open. There is no Enter shortcut: creating a QR asks the wallet to sign.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement | null;
       if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (document.querySelector('[role="menu"], [role="dialog"], [aria-modal="true"]')) return;
       if (/^[0-9.]$/.test(e.key)) press(e.key);
       else if (e.key === "Backspace") press("back");
-      else if (e.key === "Enter" && t?.tagName !== "BUTTON" && t?.tagName !== "A") create();
       else return;
       e.preventDefault();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [press, create]);
+  }, [press]);
 
   const [whole, frac = ""] = myr.split(".");
   const shown = valid && quote && quote.myr === Number(myr).toFixed(2) ? quote : null;

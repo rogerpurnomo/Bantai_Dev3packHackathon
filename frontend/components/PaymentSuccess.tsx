@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Bitcoin, Check, Copy, ExternalLink, Plus, Store } from "lucide-react";
 import type { InvoiceView } from "@/lib/api";
 import { clusterLabel, explorerAddressUrl, explorerTxUrl, formatDayTime, shortKey } from "@/lib/format";
+import Disclosure from "./Disclosure";
 import { MERCHANT_NAME } from "./InvoiceList";
 import { StatusChip } from "./Status";
 import { btn, Chip, Money } from "./ui";
@@ -53,7 +54,7 @@ export default function PaymentSuccess({
         </div>
         <div className="inline-flex items-center gap-space-xs rounded-full bg-surface-container px-space-md py-space-xs text-label-md text-on-surface-variant tabular-nums">
           <Bitcoin size={16} strokeWidth={1.75} className="text-secondary" aria-hidden />
-          <span>{invoice.btcDisplay} BTC</span>
+          <span>{invoice.btcDisplay} test BTC</span>
         </div>
       </div>
 
@@ -113,6 +114,9 @@ export default function PaymentSuccess({
         className={`mt-space-md rounded-full bg-inverse-surface px-space-md py-space-xs text-label-sm text-inverse-on-surface transition-opacity duration-300 ${copied ? "opacity-100" : "pointer-events-none opacity-0"}`}
       >
         Reference copied to clipboard
+      </div>
+      <div className="mt-space-md w-full text-left">
+        <Disclosure />
       </div>
     </div>
   );

@@ -1,5 +1,6 @@
 import { CircleAlert, CloudOff, Globe, Wallet, CircleX } from "lucide-react";
 import type { DescribedError, ErrorKind } from "@/lib/errors";
+import { useBackendInfo } from "./Providers";
 import { Banner, btn, type Icon } from "./ui";
 
 const ICON: Record<ErrorKind, Icon> = {
@@ -12,9 +13,10 @@ const ICON: Record<ErrorKind, Icon> = {
 
 /** Error and edge-state banner (rejected, not enough SOL, wrong network, offline, other). */
 export default function ErrorBanner({ error, onRetry }: { error: DescribedError | null; onRetry?: () => void }) {
+  const { cluster } = useBackendInfo();
   if (!error) return null;
   const action =
-    error.kind === "insufficientSol" ? (
+    error.kind === "insufficientSol" && cluster !== "localnet" ? (
       <a href="https://faucet.solana.com" target="_blank" rel="noreferrer" className={`${btn.small} bg-primary-container text-on-primary hover:bg-primary`}>
         Get devnet SOL
       </a>

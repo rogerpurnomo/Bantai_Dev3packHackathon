@@ -7,6 +7,7 @@ import { apiFetch, type InvoiceView } from "@/lib/api";
 import { describeError, type DescribedError } from "@/lib/errors";
 import ErrorBanner from "@/components/ErrorBanner";
 import { LoadingState, MerchantGate } from "@/components/MerchantStates";
+import { useBackendInfo } from "@/components/Providers";
 import { useMerchant } from "@/components/useMerchant";
 import { btn, Card, StateBlock } from "@/components/ui";
 
@@ -14,6 +15,7 @@ import { btn, Card, StateBlock } from "@/components/ui";
 export default function QrPayPage() {
   const router = useRouter();
   const m = useMerchant();
+  const { cluster } = useBackendInfo();
   const owner = m.state.kind === "registered" ? m.owner : null;
   const [result, setResult] = useState<{ owner: string; none: boolean; error: DescribedError | null } | null>(null);
   const [retry, setRetry] = useState(0);
@@ -30,11 +32,11 @@ export default function QrPayPage() {
         if (active) router.replace(`/checkout/${active.pda}`);
         else setResult({ owner, none: true, error: null });
       })
-      .catch((err) => live && setResult({ owner, none: false, error: describeError(err) }));
+      .catch((err) => live && setResult({ owner, none: false, error: describeError(err, cluster) }));
     return () => {
       live = false;
     };
-  }, [owner, retry, router]);
+  }, [owner, retry, router, cluster]);
 
   const shown = result?.owner === owner ? result : null;
 

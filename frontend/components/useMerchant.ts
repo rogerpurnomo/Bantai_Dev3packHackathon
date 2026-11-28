@@ -4,6 +4,7 @@ import { useWallet } from "@solana/wallet-adapter-react";
 import { ApiError, apiFetch, type MerchantResponse, type TxResponse } from "@/lib/api";
 import { describeError, toUserMessage, type DescribedError } from "@/lib/errors";
 import { signAndSubmit } from "@/lib/tx";
+import { useBackendInfo } from "./Providers";
 
 export type MerchantState =
   | { kind: "disconnected" }
@@ -17,6 +18,7 @@ export type TxPhase = "idle" | "signing" | "submitting";
 /** Connected wallet's merchant account, plus the register action. */
 export function useMerchant() {
   const { publicKey, signTransaction } = useWallet();
+  const { cluster } = useBackendInfo();
   const owner = publicKey?.toBase58() ?? null;
   const [loaded, setLoaded] = useState<{ owner: string; state: MerchantState } | null>(null);
   const [reload, setReload] = useState(0);
@@ -60,11 +62,11 @@ export function useMerchant() {
       await signAndSubmit(transaction, signTransaction, () => setRegisterPhase("submitting"));
       setReload((n) => n + 1); // re-fetch the merchant, no page reload needed
     } catch (err) {
-      setRegisterError(describeError(err));
+      setRegisterError(describeError(err, cluster));
     } finally {
       setRegisterPhase("idle");
     }
-  }, [owner, signTransaction]);
+  }, [owner, signTransaction, cluster]);
 
   const retry = useCallback(() => setReload((n) => n + 1), []);
 
