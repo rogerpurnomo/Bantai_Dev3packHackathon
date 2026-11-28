@@ -1,0 +1,20 @@
+{
+  "case": "invoice-expired",
+  "expected": {
+    "code": "InvoiceExpired",
+    "programId": "EX2bc6YnPEFC17AScyxfWkZoHkNWr2rKCTiCN3o9dY3a"
+  },
+  "paymentProgramId": "EX2bc6YnPEFC17AScyxfWkZoHkNWr2rKCTiCN3o9dY3a",
+  "mockSwapProgramId": "5mmeGwSoSPbFJQ4Rx97mteuMskYoEzzXN4gYj3vp7F8H",
+  "logs": [
+    "Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL invoke [1]",
+    "Program log: CreateIdempotent",
+    "Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL consumed 4437 of 400000 compute units",
+    "Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL success",
+    "Program EX2bc6YnPEFC17AScyxfWkZoHkNWr2rKCTiCN3o9dY3a invoke [1]",
+    "Program log: Instruction: PayInvoice",
+    "Program log: AnchorError thrown in programs/payment-program/src/instructions/pay_invoice.rs:66. Error Code: InvoiceExpired. Error Number: 6008. Error Message: Invoice has expired.",
+    "Program EX2bc6YnPEFC17AScyxfWkZoHkNWr2rKCTiCN3o9dY3a consumed 11292 of 395563 compute units",
+    "Program EX2bc6YnPEFC17AScyxfWkZoHkNWr2rKCTiCN3o9dY3a failed: custom program error: 0x1778"
+  ]
+}

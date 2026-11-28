@@ -1,0 +1,16 @@
+{
+  "case": "invoice-not-pending",
+  "expected": {
+    "code": "InvoiceNotPending",
+    "programId": "EX2bc6YnPEFC17AScyxfWkZoHkNWr2rKCTiCN3o9dY3a"
+  },
+  "paymentProgramId": "EX2bc6YnPEFC17AScyxfWkZoHkNWr2rKCTiCN3o9dY3a",
+  "mockSwapProgramId": "5mmeGwSoSPbFJQ4Rx97mteuMskYoEzzXN4gYj3vp7F8H",
+  "logs": [
+    "Program EX2bc6YnPEFC17AScyxfWkZoHkNWr2rKCTiCN3o9dY3a invoke [1]",
+    "Program log: Instruction: PayInvoice",
+    "Program log: AnchorError thrown in programs/payment-program/src/instructions/pay_invoice.rs:59. Error Code: InvoiceNotPending. Error Number: 6007. Error Message: Invoice is not pending.",
+    "Program EX2bc6YnPEFC17AScyxfWkZoHkNWr2rKCTiCN3o9dY3a consumed 11128 of 200000 compute units",
+    "Program EX2bc6YnPEFC17AScyxfWkZoHkNWr2rKCTiCN3o9dY3a failed: custom program error: 0x1777"
+  ]
+}

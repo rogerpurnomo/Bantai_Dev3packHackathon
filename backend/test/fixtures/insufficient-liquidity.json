@@ -1,0 +1,20 @@
+{
+  "case": "insufficient-liquidity",
+  "expected": {
+    "code": "InsufficientLiquidity",
+    "programId": "5mmeGwSoSPbFJQ4Rx97mteuMskYoEzzXN4gYj3vp7F8H"
+  },
+  "paymentProgramId": "EX2bc6YnPEFC17AScyxfWkZoHkNWr2rKCTiCN3o9dY3a",
+  "mockSwapProgramId": "5mmeGwSoSPbFJQ4Rx97mteuMskYoEzzXN4gYj3vp7F8H",
+  "logs": [
+    "Program EX2bc6YnPEFC17AScyxfWkZoHkNWr2rKCTiCN3o9dY3a invoke [1]",
+    "Program log: Instruction: PayInvoice",
+    "Program 5mmeGwSoSPbFJQ4Rx97mteuMskYoEzzXN4gYj3vp7F8H invoke [2]",
+    "Program log: Instruction: SwapSolForExactBtc",
+    "Program log: AnchorError thrown in programs/mock-swap/src/instructions/swap.rs:91. Error Code: InsufficientLiquidity. Error Number: 6006. Error Message: Pool vault has insufficient BTC liquidity.",
+    "Program 5mmeGwSoSPbFJQ4Rx97mteuMskYoEzzXN4gYj3vp7F8H consumed 11500 of 187508 compute units",
+    "Program 5mmeGwSoSPbFJQ4Rx97mteuMskYoEzzXN4gYj3vp7F8H failed: custom program error: 0x1776",
+    "Program EX2bc6YnPEFC17AScyxfWkZoHkNWr2rKCTiCN3o9dY3a consumed 23992 of 200000 compute units",
+    "Program EX2bc6YnPEFC17AScyxfWkZoHkNWr2rKCTiCN3o9dY3a failed: custom program error: 0x1776"
+  ]
+}

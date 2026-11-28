@@ -1,0 +1,24 @@
+{
+  "case": "stale-oracle",
+  "expected": {
+    "code": "StaleOracle",
+    "programId": "5mmeGwSoSPbFJQ4Rx97mteuMskYoEzzXN4gYj3vp7F8H"
+  },
+  "paymentProgramId": "EX2bc6YnPEFC17AScyxfWkZoHkNWr2rKCTiCN3o9dY3a",
+  "mockSwapProgramId": "5mmeGwSoSPbFJQ4Rx97mteuMskYoEzzXN4gYj3vp7F8H",
+  "logs": [
+    "Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL invoke [1]",
+    "Program log: CreateIdempotent",
+    "Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL consumed 4437 of 400000 compute units",
+    "Program ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL success",
+    "Program EX2bc6YnPEFC17AScyxfWkZoHkNWr2rKCTiCN3o9dY3a invoke [1]",
+    "Program log: Instruction: PayInvoice",
+    "Program 5mmeGwSoSPbFJQ4Rx97mteuMskYoEzzXN4gYj3vp7F8H invoke [2]",
+    "Program log: Instruction: SwapSolForExactBtc",
+    "Program log: AnchorError thrown in programs/mock-swap/src/instructions/swap.rs:78. Error Code: StaleOracle. Error Number: 6003. Error Message: Oracle price is stale.",
+    "Program 5mmeGwSoSPbFJQ4Rx97mteuMskYoEzzXN4gYj3vp7F8H consumed 10893 of 383071 compute units",
+    "Program 5mmeGwSoSPbFJQ4Rx97mteuMskYoEzzXN4gYj3vp7F8H failed: custom program error: 0x1773",
+    "Program EX2bc6YnPEFC17AScyxfWkZoHkNWr2rKCTiCN3o9dY3a consumed 23385 of 395563 compute units",
+    "Program EX2bc6YnPEFC17AScyxfWkZoHkNWr2rKCTiCN3o9dY3a failed: custom program error: 0x1773"
+  ]
+}
