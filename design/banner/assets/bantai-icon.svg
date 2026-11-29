@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Bantai">
+  <!-- Plum tile -->
+  <rect width="512" height="512" rx="112" fill="#3A2437"/>
+  <!-- Three QR finder squares (lime) -->
+  <g fill="none" stroke="#D8F77F" stroke-width="24">
+    <rect x="108" y="108" width="108" height="108" rx="26"/>
+    <rect x="296" y="108" width="108" height="108" rx="26"/>
+    <rect x="108" y="296" width="108" height="108" rx="26"/>
+  </g>
+  <g fill="#D8F77F">
+    <rect x="144" y="144" width="36" height="36" rx="9"/>
+    <rect x="332" y="144" width="36" height="36" rx="9"/>
+    <rect x="144" y="332" width="36" height="36" rx="9"/>
+  </g>
+  <!-- Fourth corner: the "paid" check -->
+  <path d="M302 352 L340 390 L406 312" fill="none" stroke="#D8F77F" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
