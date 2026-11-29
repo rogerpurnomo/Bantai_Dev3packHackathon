@@ -1,4 +1,5 @@
 "use client";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -21,7 +22,8 @@ export default function Header() {
     <header className="sticky top-0 z-40 w-full bg-canvas/80 shadow-header backdrop-blur-xl">
       <div className="mx-auto flex h-16 w-full max-w-page items-center justify-between gap-gutter px-margin">
         <div className="flex items-center gap-space-sm">
-          <Link href="/" className="font-display text-headline-lg tracking-tight text-plum">
+          <Link href="/" className="flex items-center gap-space-sm font-display text-headline-lg tracking-tight text-plum">
+            <Image src="/bantai-icon.svg" alt="" width={30} height={30} className="h-[30px] w-[30px]" priority unoptimized />
             Bantai
           </Link>
           <span className="inline-flex items-center rounded-full bg-surface-container-high px-space-sm py-space-xs text-label-sm text-on-surface-variant">
