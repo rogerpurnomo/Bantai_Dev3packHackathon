@@ -40,9 +40,11 @@ NODE_PATH="$TMP_RENDER_DEPS/node_modules" node design/banner/render.cjs
 
 ## Validation record
 
-The final exports were reviewed both at full output size and zoomed out. The review checked hierarchy, clipping, overlap, contrast, screenshot authenticity, spelling, the Solana Pay distinction, limitations, exact links, and the payment-program address. No clipping or malformed layout remained after the final render.
+The finding-fix exports were reviewed at full output size and zoomed out. The final A1 PNG is 6360 × 4492 px (approximately 192 DPI at A1), the banner is 1920 × 1080 px, and the PDF is one 841 × 594 mm page. The review checked hierarchy, distance readability, clipping, overlap, contrast, screenshot authenticity, spelling, the Solana Pay distinction, limitations, exact links, and the payment-program address. Supporting type was enlarged, the buyer/payment signing language was corrected, and no clipping or malformed layout remained after the final render.
 
-Chromium's local `BarcodeDetector` decoded both expected URLs directly from each final PNG export:
+The final PDF uses opaque print cards and omits CSS shadows. macOS Quick Look independently rasterized the PDF at 3000 × 2119 px without the gray transparency rectangles seen in the earlier export.
+
+Chromium's local `BarcodeDetector` decoded both expected CTA URLs directly from each final PNG export:
 
 - `https://bantai-dev3pack-hackathon.vercel.app`
 - `https://github.com/rogerpurnomo/Bantai_Dev3packHackathon`
