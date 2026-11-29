@@ -2,6 +2,8 @@
 
 A Malaysian merchant prices a sale in ringgit (MYR). The buyer scans a Solana Pay QR and pays in SOL. In one atomic transaction the SOL is swapped into a test BTC token and the merchant receives at least the quoted BTC amount, or the whole transaction reverts.
 
+**Live demo:** https://bantai-dev3pack-hackathon.vercel.app (devnet; set your wallet to Devnet). Backend API: https://bantai-dev3packhackathon.onrender.com ([health](https://bantai-dev3packhackathon.onrender.com/health)). The backend runs on Render's free tier and may take about a minute to wake up after 15 idle minutes.
+
 This is a hackathon demo (Dev3pack 2026). The swap is a mock pool, "BTC" is a test SPL token with 8 decimals, and the USD/MYR rate is fixed. See [What is mocked](#what-is-mocked-and-limitations).
 
 ## Status
@@ -12,7 +14,7 @@ This is a hackathon demo (Dev3pack 2026). The swap is a mock pool, "BTC" is a te
 | End-to-end payment on a **local validator** | Passed (register merchant, invoice for RM 20, buyer pays, invoice Paid, merchant received 7664 base units = the quoted minimum) |
 | **Devnet deployment** | Deployed. Both programs, test BTC mint, oracle and pool are live on devnet (addresses below). |
 | End-to-end payment on **devnet** | Passed (RM 20 invoice, buyer paid, invoice Paid, merchant received 7656 base units = the quoted minimum; [pay tx](https://explorer.solana.com/tx/477W6e4AQWnSK4FMqCGX2jAPAveMfs2p2gLgY9TMmZHkJMuPoxwx2ctKExbZcaVjh82msQ1zVdQT2CX8jkcyUb9H?cluster=devnet)) |
-| Hosted frontend (Vercel) and backend (Render) | Not deployed yet |
+| Hosted frontend (Vercel) and backend (Render) | Live: [frontend](https://bantai-dev3pack-hackathon.vercel.app), [backend](https://bantai-dev3packhackathon.onrender.com/health) on devnet, with CoinGecko price sync enabled |
 
 The end-to-end runs signed transactions with keypair files through the same backend endpoints a wallet uses. No browser wallet was driven in those runs.
 
