@@ -1,3 +1,5 @@
+<p align="center"><img src="design/logo/bantai-logo-light.png" alt="Bantai logo: Price in ringgit. Get paid in Bitcoin." width="480"></p>
+
 # Bantai
 
 A Malaysian merchant prices a sale in ringgit (MYR). The buyer scans a Solana Pay QR and pays in SOL. In one atomic transaction the SOL is swapped into a test BTC token and the merchant receives at least the quoted BTC amount, or the whole transaction reverts.
