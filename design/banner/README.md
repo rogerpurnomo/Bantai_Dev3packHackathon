@@ -40,11 +40,11 @@ NODE_PATH="$TMP_RENDER_DEPS/node_modules" node design/banner/render.cjs
 
 ## Validation record
 
-The finding-fix exports were reviewed at full output size and zoomed out. The final A1 PNG is 6360 × 4492 px (approximately 192 DPI at A1), the banner is 1920 × 1080 px, and the PDF is one 841 × 594 mm page. The review checked hierarchy, distance readability, clipping, overlap, contrast, screenshot authenticity, spelling, the Solana Pay distinction, limitations, exact links, and the payment-program address. Supporting type was enlarged, the buyer/payment signing language was corrected, and no clipping or malformed layout remained after the final render.
+The distance-readability finding-fix exports were reviewed at full output size and at 1200 px zoomed-out poster/projector views. The A1 PNG is 6360 × 4492 px (approximately 192 DPI at A1), the banner is 1920 × 1080 px, and the PDF is one 841 × 594 mm page. Supporting A1 copy is now generally 4.1–4.7 mm (about 11.6–13.3 pt), and detailed banner copy is 14–17 px with 112 px CTA codes. The review checked hierarchy, clipping, overlap, contrast, screenshot authenticity, spelling, the Solana Pay distinction, honest limitations, exact links, and the payment-program address. Browser geometry checks found no hidden panel content beyond a one-pixel rounding difference, and visual review found no clipping or malformed layout.
 
-The final PDF uses opaque print cards and omits CSS shadows. macOS Quick Look independently rasterized the PDF at 3000 × 2119 px without the gray transparency rectangles seen in the earlier export.
+The final PDF uses opaque print cards and omits CSS shadows. macOS Quick Look independently rasterized the PDF at 3000 × 2119 px without transparency artifacts.
 
-Chromium's local `BarcodeDetector` decoded both expected CTA URLs directly from each final PNG export:
+A local `jsQR` check decoded both expected CTA URLs directly from each final PNG export:
 
 - `https://bantai-dev3pack-hackathon.vercel.app`
 - `https://github.com/rogerpurnomo/Bantai_Dev3packHackathon`
